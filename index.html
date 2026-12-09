@@ -88,7 +88,7 @@ a{color:inherit}
 <main id="top">
 <section id="flight" aria-label="The arrival: a flight from orbit to Villa Solenne">
  <div class="pin">
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas><canvas id="seq" style="position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none"></canvas>
   <div class="shade"></div>
   <div class="labs" id="labs"></div>
   <div class="tip" id="tip"></div>
@@ -262,7 +262,7 @@ async function boot(){
  const R=new THREE.WebGLRenderer({canvas:cv,antialias:!MOB,powerPreference:'high-performance'});
  let PR=Math.min(devicePixelRatio,MOB?1.1:1.25);R.setPixelRatio(PR);
  R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
- const cam=new THREE.PerspectiveCamera(40,1,.1,6000);
+ const cam=new THREE.PerspectiveCamera(40,1,.1,6000);window.__cam=cam;
  const pin=cv.parentElement;
 
  /* ===== EARTH ===== */
@@ -1251,7 +1251,7 @@ float duneH(vec2 p){float u=dot(p,vec2(.83,.56)),v=dot(p,vec2(-.56,.83));float w
  const esL=[[-18,3,-19],[18,3,-19],[0,3,19]].map(([x,y,z])=>{const l=new THREE.PointLight('#ffcf98',0,3,2);l.position.set(x,y,z);es.add(l);return l});
  [[-34,-30,10],[34,-28,11],[-36,22,9],[36,26,10],[-12,34,8.5],[12,35,9.5],[0,-31,11],[-31,4,10],[31,0,9]].forEach(([x,z,h],i)=>palm(x,.5,z,h,i,es));
 
- window.__G={ph,villa,hfl,es};
+ window.__G={ph,villa,hfl,es};window.__P=P;window.__R=R;
  /* ===== real vehicles: G63 at the estate + desert safari convoy ===== */
  {const GLc=new GLTFLoader(),CU=window.__CARURL||(n=>'models/cars/'+n+'.json');
   const ldc=n=>new Promise(r=>window.__GLX(GLc,CU(n),g=>r(g.scene),()=>r(null)));
@@ -1344,7 +1344,7 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 cq=(vUv-.5);float ca=dot(cq,cq)*
   const KEYS=['sofa_03','sofa_02','mid_century_lounge_chair','modern_arm_chair_01','modern_coffee_table_02','coffee_table_round_01','modern_coffee_table_01','side_table_01','modern_ceiling_lamp_01','potted_plant_02','pachira_aquatica_01','dining_table','dining_chair_02','bar_chair_round_01','ceramic_vase_01','ceramic_vase_03','brass_vase_01','modern_wooden_cabinet','wooden_display_shelves_01','throw_pillows_01','hanging_picture_frame_02','marble_bust_01','Ottoman_01'];
   KEYS.push('GlamVelvetSofa','SheenChair');Promise.all(KEYS.map(k=>ld(/^[A-Z]/.test(k)&&k!=='Ottoman_01'?k:'ph_'+k))).then(arr=>{const M={},BB={};KEYS.forEach((k,i)=>{const m=arr[i];if(!m)return;const L=[];m.traverse(o=>{if(o.isLight)L.push(o);if(o.isMesh){o.castShadow=o.receiveShadow=true}});L.forEach(l=>l.parent.remove(l));m.updateMatrixWorld(true);M[k]=m;BB[k]=new THREE.Box3().setFromObject(m,true)});
    const V=new THREE.Vector3(),C=new THREE.Vector3();
-   const P0=(k,par,x,y,z,ry=0,w=0,hg=0)=>{const src=M[k];if(!src)return null;const b=BB[k];b.getSize(V);b.getCenter(C);const s=w?w/Math.max(V.x,1e-3):hg?hg/Math.max(V.y,1e-3):1;const h=new THREE.Group(),m=src.clone(true);m.position.set(-C.x,-b.min.y,-C.z);h.add(m);h.scale.setScalar(s);h.position.set(x,y,z);h.rotation.y=ry;par.add(h);return h};
+   const P0=(k,par,x,y,z,ry=0,w=0,hg=0)=>{const src=M[k];if(!src)return null;const b=BB[k];b.getSize(V);b.getCenter(C);const s=w?w/Math.max(V.x,1e-3):hg?hg/Math.max(V.y,1e-3):1;const h=new THREE.Group(),m=src.clone(true);m.position.set(-C.x,-b.min.y,-C.z);h.add(m);m.userData.mk=k;h.scale.setScalar(s);h.position.set(x,y,z);h.rotation.y=ry;par.add(h);return h};
    const hide=g=>g.children.forEach(c=>c.visible=false);let ci=0,pi=0,vi=0,ti=0;
    FURN.slice().forEach(f=>{const g=f.g;
     if(f.t==='sofa'){const k=M.GlamVelvetSofa?'GlamVelvetSofa':null;if(!k)return;hide(g);const w0=BB[k].getSize(V).x;const n=Math.max(1,Math.round(f.w/w0));for(let i=0;i<n;i++)P0(k,g,(i-(n-1)/2)*(f.w/n),0,0,0,f.w/n*.98)}
@@ -1441,13 +1441,29 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 cq=(vUv-.5);float ca=dot(cq,cq)*
   R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(fc%2===0);
   {const a=window.__perf||(window.__perf={n:0,t:0});a.n++;a.t+=dt;if(a.n>=90){const ms=a.t/a.n*1000;a.n=0;a.t=0;const max=Math.min(devicePixelRatio,MOB?1.1:1.25);
    if(ms>24&&PR>.7){PR=Math.max(.7,PR-.15);R.setPixelRatio(PR);size()}else if(ms<14&&PR<max){PR=Math.min(max,PR+.1);R.setPixelRatio(PR);size()}}}
-  comp.render()}
+  comp.render();if(window.__seqDraw)window.__seqDraw(sp)}
  requestAnimationFrame(loop);
  await load(1,'Ready');await new Promise(r=>setTimeout(r,350));$('#ld').classList.add('out');
 }
 boot().catch(err=>{console.error(err);$('#nogl').style.display='grid';$('#ld').classList.add('out')});
 </script>
 
+
+<script>
+/* Film-quality interior sequences rendered in Blender (Cycles), played in step with the scroll. */
+(()=>{const SEQ=[{a:.6472,b:.6929,n:60,dir:'tex/phseq/f',step:2,first:1}];
+ const cv=document.getElementById('seq'),cx=cv.getContext('2d');let shown=0;
+ SEQ.forEach(q=>{q.img=[];q.req=false});
+ const load=q=>{if(q.req)return;q.req=true;for(let i=0;i<q.n;i++){const im=new Image();im.decoding='async';im.src=q.dir+String(q.first+i*q.step).padStart(4,'0')+'.jpg';q.img[i]=im}};
+ const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,1.5);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}};
+ const draw=(im,al)=>{if(!im||!im.complete||!im.naturalWidth)return false;const W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;cx.globalAlpha=al;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);return true};
+ window.__seqDraw=sp=>{let op=0;for(const q of SEQ){if(sp>q.a-.09&&sp<q.b+.02)load(q);if(sp<q.a||sp>q.b)continue;
+   const f=(sp-q.a)/(q.b-q.a)*(q.n-1),i=Math.floor(f),t=f-i;fit();
+   const A=q.img[i],B=q.img[Math.min(i+1,q.n-1)];if(!(A&&A.complete&&A.naturalWidth))continue;
+   cx.globalAlpha=1;draw(A,1);if(t>.02&&B&&B.complete)draw(B,t);cx.globalAlpha=1;
+   const e=.006;op=Math.min(1,(sp-q.a)/e,(q.b-sp)/e);op=op*op*(3-2*op)}
+  if(Math.abs(op-shown)>.002){shown=op;cv.style.opacity=op.toFixed(3)}}})();
+</script>
 <script>
 /* Recording mode: add ?tour (or ?tour=150 for seconds) to the URL. The camera flies the whole route by itself at a steady, smooth pace, with the cursor and top bar hidden. Press space to pause/resume. */
 (()=>{const q=new URLSearchParams(location.search);if(!q.has('tour'))return;const dur=Math.max(30,+q.get('tour')||150);
