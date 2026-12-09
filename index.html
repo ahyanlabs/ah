@@ -1297,7 +1297,7 @@ float duneH(vec2 p){float u=dot(p,vec2(.83,.56)),v=dot(p,vec2(-.56,.83));float w
  const camC=new THREE.CatmullRomCurve3([V3(30,950,150),V3(-330,360,170),V3(-50,21,-354),rel(78,26,32),rel(24,12,7.5),rel(8.5,5,2.4),rel(5.4,6,7),rel(2.4,7.6,8),VL(-2.8,3.5,9.5),VL(3,2.15,-2.6),
   V3(260,150,130),at(T1,-35,Bd,55,Sd,24),at(T1,-9,Bd,2.5,Sd,31.5),at(T1,-1.6,Bd,.4,Sd,31.17),at(T1,-1.3,Bd,-1,Sd,31.2),at(T1,.3,Bd,-.4,Sd,31.18),
   V3(BK.x+70,48,BK.z+85),V3(BK.x-85,34,BK.z+45),V3(BK.x-300,11,214),V3(160,30,236),at(MP,26,Dm,9,Sm,15),at(MP,17,Dm,5,Sm,23),at(MP,13,Dm,1.8,Sm,YF+5),at(MP,10.4,Dm,1.3,Sm,YF+1.5),
-  V3(MP.x+90,150,MP.z+150),V3(1350,240,1050),at(D,150,Ad,0,Sa,24),at(D,58,Ad,0,Sa,12.5),at(D,17,Ad,0,Sa,7.2),at(D,4.6,Ad,0,Sa,5.3)]);
+  V3(MP.x+90,150,MP.z+150),V3(1350,240,1050),at(D,-150,Ad,0,Sa,24),at(D,-58,Ad,0,Sa,12.5),at(D,-17,Ad,0,Sa,7.2),at(D,-4.6,Ad,0,Sa,5.3)]);
  const tgtC=new THREE.CatmullRomCurve3([V3(0,0,-125),V3(15,0,-135),V3(0,7,-282),rel(-25,0,0),rel(0,0,.4),rel(-.6,0,.55),rel(-.3,0,.42),rel(-.4,0,.5),VL(2.5,1.4,-3),VL(-10,1.35,1.5),
   V3(BK.x,38,BK.z),V3(T1.x,26,T1.z),V3(T1.x,31.15,T1.z),at(T1,30,Bd,0,Sd,34),V3(BK.x,33,BK.z),V3(BK.x,40,BK.z),
   V3(BK.x,52,BK.z),V3(BK.x,30,BK.z),V3(BK.x-950,9,200),V3(MP.x,22,MP.z),V3(MP.x,13,MP.z),V3(MP.x,19,MP.z),at(MP,7,Dm,0,Sm,YF),at(MP,6.2,Dm,-.2,Sm,YF+.05),
@@ -1322,17 +1322,26 @@ float duneH(vec2 p){float u=dot(p,vec2(.83,.56)),v=dot(p,vec2(-.56,.83));float w
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform sampler2D tDiffuse;uniform float uAmt,uPh,uT,uAsp;varying vec2 vUv;${N3}${N2}
 float cn(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.07+vec3(1.7,9.2,3.1);a*=.5;}return s;}
-float cd(vec3 q,float base){if(q.y<0.||q.y>1.)return 0.;float hp=smoothstep(0.,.3,q.y)*smoothstep(1.,.5,q.y);float cov=.5+.12*n3(vec3(q.x*.6,3.,q.z*.6));float n=cn(q*vec3(3.2,2.8,3.2)+vec3(uT*.01,0.,0.));return (clamp((n-cov)*7.,0.,1.)+base)*hp;}
+float cs(vec3 q){if(q.y<0.||q.y>1.)return 0.;vec3 w=q*vec3(1.15,1.,1.15)+vec3(uT*.006,0.,uT*.002);float sh=cn(w*2.3);
+ float top=.3+.65*n3(vec3(q.x*1.6,7.3,q.z*1.6));float hp=smoothstep(0.,.06,q.y)*(1.-smoothstep(top*.55,top,q.y));
+ return clamp((sh-.5)/.16,0.,1.)*hp;}
+float cd(vec3 q,float base){float d=cs(q);if(d>0.)d=clamp(d-cn(q*8.5+vec3(0.,uT*.012,0.))*.5*(1.-d),0.,1.);
+ return d*1.7+base*smoothstep(0.,.12,q.y)*smoothstep(1.,.8,q.y);}
 void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 cq=(vUv-.5);float ca=dot(cq,cq)*.012;vec3 col=vec3(texture2D(tDiffuse,vUv+cq*ca).r,c.g,texture2D(tDiffuse,vUv-cq*ca).b);
  float L=dot(col,vec3(.2126,.7152,.0722));col*=mix(vec3(.93,.99,1.06),vec3(1.05,1.,.93),smoothstep(.05,.6,L));col=mix(vec3(L),col,1.06);
  if(uAmt>.001){vec2 p=(vUv-.5)*vec2(uAsp,1.);
-  float alt=mix(1.75,-.5,uPh),base=.3*smoothstep(0.,1.,clamp(1.-abs(uPh-.6)/.13,0.,1.));
+  float alt=mix(1.75,-.5,uPh),base=.22*smoothstep(0.,1.,clamp(1.-abs(uPh-.6)/.12,0.,1.));
   vec3 f=normalize(vec3(0.,-.86,.51)),rt=vec3(1.,0.,0.),up=cross(rt,f),rd=normalize(f*1.25+rt*p.x+up*p.y),ro=vec3(0.,alt,uPh*2.2);
-  vec3 sun=normalize(vec3(.35,.85,.4));float T=1.;vec3 acc=vec3(0.);
-  if(rd.y<0.&&ro.y>0.){float tA=max((1.-ro.y)/rd.y,0.),tB=(0.-ro.y)/rd.y;tB=min(tB,tA+6.);float dt=(tB-tA)/40.,j=h2(vUv*731.);
+  vec3 sun=normalize(vec3(.42,.62,.66));float T=1.;vec3 acc=vec3(0.);
+  float ph=.75+.9*pow(max(dot(rd,sun),0.),6.);
+  if(rd.y<0.&&ro.y>0.){float tA=max((1.-ro.y)/rd.y,0.),tB=(0.-ro.y)/rd.y;tB=min(tB,tA+5.);float dt=(tB-tA)/40.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
    for(int i=0;i<40;i++){vec3 q=ro+rd*(tA+(float(i)+j)*dt);float d=cd(q,base);
-    if(d>.002){float dl=cd(q+sun*.05,base)+cd(q+sun*.13,base)*.6;float li=exp(-dl*3.2)*.9+.1;vec3 lc=mix(vec3(.46,.52,.63),vec3(1.08,1.02,.95)*1.25,li)*mix(.7,1.05,smoothstep(0.,1.,q.y));
-     float a=1.-exp(-d*22.*dt);acc+=T*a*lc;T*=1.-a;if(T<.01)break;}}}
+    if(d>.003){float od=cs(q+sun*.08)*.1+cs(q+sun*.26)*.2+base*.06;
+     float Tl=exp(-od*42.),ms=Tl+.22*exp(-od*8.),pw=1.-exp(-d*4.);
+     vec3 amb=mix(vec3(.28,.33,.42),vec3(.66,.74,.88),smoothstep(0.,.9,q.y));
+     vec3 lc=vec3(1.12,1.05,.96)*1.55*ms*ph*mix(.5,1.,pw)+amb*.5;
+     float a=1.-exp(-d*40.*dt);acc+=T*a*lc;T*=1.-a;if(T<.01)break;}}}
+  col=mix(col,vec3(.6,.68,.8),(1.-T)*.08);
   float k=uAmt;col=mix(col,col*T+acc,k);
   col=mix(col,vec3(.93,.94,.95),smoothstep(.55,.6,uPh)*(1.-smoothstep(.61,.69,uPh))*.9*k);}
  vec2 q=vUv-.5;col*=1.-dot(q,q)*.6;col+=(h2(vUv*900.)-.5)*.006;
@@ -1395,12 +1404,12 @@ void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 cq=(vUv-.5);float ca=dot(cq,cq)*
   const p=window.__SP??prog();sp+=(p-sp)*(RM||window.__SP!=null?1:1-Math.pow(.95,dt*60));if(Math.abs(p-sp)<1e-5)sp=p;const t=now/1000;
   chs.forEach(c=>{const a=+c.dataset.a,b=+c.dataset.b,o=sm(a,a+.012,sp)*(1-sm(b-.012,b,sp));c.style.opacity=o.toFixed(3);c.classList.toggle('live',o>.6)});
   rail.forEach((s,i)=>s.classList.toggle('on',sp>=RAILP[i]-.003&&sp<(RAILP[i+1]??2)-.003));
-  grade.uniforms.uT.value=t;grade.uniforms.uAmt.value=sm(.105,.13,sp)*(1-sm(.205,.23,sp));grade.uniforms.uPh.value=clamp((sp-.11)/.115);
+  grade.uniforms.uT.value=t;grade.uniforms.uAmt.value=sm(.105,.13,sp)*(1-sm(.205,.23,sp))*(window.__noCloud?0:1);grade.uniforms.uPh.value=clamp((sp-.11)/.115);
   const ps=.36+clamp((sp-.18)/.32)*.64;
   let altTxt,lat,lon;
   if(sp<.18){
    if(gtao)gtao.enabled=false;rp.scene=E;cam.fov=lerp(40,30,sm(.55,1,sp/.18));const r=earthCam(sp/.18);cloudM.uniforms.uFa.value=sm(101.5,104.5,r);earthM.uniforms.uBmp.value=sm(100.6,104,r);cam.near=clamp((r-100)*.2,.05,20);cam.far=6000;cam.updateProjectionMatrix();
-   cloudM.uniforms.uT.value=t;R.toneMappingExposure=1;bloom.enabled=true;bloom.strength=.55;bloom.threshold=.8;
+   cloudM.uniforms.uT.value=t;R.toneMappingExposure=1-.18*sm(.07,.15,sp);bloom.enabled=true;bloom.strength=.55-.47*sm(.05,.12,sp);bloom.threshold=.8+.12*sm(.05,.12,sp);
    const g=cam.position.clone().normalize();lat=Math.asin(g.y)/D2R;lon=Math.atan2(-g.z,g.x)/D2R;const km=(r-100)/100*6371;altTxt=km>=1000?Math.round(km).toLocaleString('en-US')+' km':Math.round(km)+' km';
    if(hov>=0)setHover(-1);LB.forEach(o=>o.e.style.opacity=0);
   }else{
@@ -1452,7 +1461,7 @@ boot().catch(err=>{console.error(err);$('#nogl').style.display='grid';$('#ld').c
 <script>
 /* Film-quality interior sequences rendered in Blender (Cycles), played in step with the scroll.
    'cover' films are full-frame; 'fit' films carry alpha and are drawn height-matched so they sit exactly on the live 3D camera. */
-(()=>{const SEQ=[].concat(window.__SEQX||[]);
+(()=>{const SEQ=[{a:.6472,b:.6929,n:120,dir:'tex/phseq3/f',first:1,ext:'jpg',mode:'cover'},{a:.826,b:.8405,n:60,dir:'tex/hflseq/f',first:1,ext:'webp',mode:'fit',fade:.003}].concat(window.__SEQX||[]);
  const cv=document.getElementById('seq'),cx=cv.getContext('2d');cx.imageSmoothingQuality='high';let shown=0,lastKey='';
  SEQ.forEach(q=>{q.img=[];q.req=false});
  const load=q=>{if(q.req)return;q.req=true;for(let i=0;i<q.n;i++){const im=new Image();im.decoding='async';im.src=q.dir+String(q.first+i).padStart(4,'0')+'.'+q.ext;q.img[i]=im}};
