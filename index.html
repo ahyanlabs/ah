@@ -1461,7 +1461,7 @@ boot().catch(err=>{console.error(err);$('#nogl').style.display='grid';$('#ld').c
 <script>
 /* Film-quality interior sequences rendered in Blender (Cycles), played in step with the scroll.
    'cover' films are full-frame; 'fit' films carry alpha and are drawn height-matched so they sit exactly on the live 3D camera. */
-(()=>{const SEQ=[{a:.6472,b:.6929,n:120,dir:'tex/phseq3/f',first:1,ext:'jpg',mode:'cover'},{a:.826,b:.8405,n:60,dir:'tex/hflseq/f',first:1,ext:'webp',mode:'fit',fade:.003}].concat(window.__SEQX||[]);
+(()=>{const SEQ=[{a:.6472,b:.6929,n:120,dir:'tex/phseq3/f',first:1,ext:'jpg',mode:'cover'},{a:.826,b:.8405,n:60,dir:'tex/hflseq/f',first:1,ext:'webp',mode:'fit',fade:.0015},{a:.499,b:.525,n:60,dir:'tex/villaseq/f',first:1,ext:'webp',mode:'fit',fade:.0015},{a:.962,b:1.0001,n:80,dir:'tex/esseq/f',first:1,ext:'webp',mode:'fit',fade:.003,flt:'sepia(.2) saturate(1.15) brightness(1.03)'}].concat(window.__SEQX||[]);
  const cv=document.getElementById('seq'),cx=cv.getContext('2d');cx.imageSmoothingQuality='high';let shown=0,lastKey='';
  SEQ.forEach(q=>{q.img=[];q.req=false});
  const load=q=>{if(q.req)return;q.req=true;for(let i=0;i<q.n;i++){const im=new Image();im.decoding='async';im.src=q.dir+String(q.first+i).padStart(4,'0')+'.'+q.ext;q.img[i]=im}};
@@ -1472,7 +1472,7 @@ boot().catch(err=>{console.error(err);$('#nogl').style.display='grid';$('#ld').c
    const e=q.fade||.004;op=Math.min(1,(sp-q.a)/e,(q.b-sp)/e);op=op*op*(3-2*op);break}
   if(act){fit();const key=act.dir+fi+'_'+cv.width;if(key!==lastKey){lastKey=key;const im=act.img[fi],W=cv.width,H=cv.height;
     const s=act.mode==='fit'?H/im.naturalHeight:Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
-    cx.clearRect(0,0,W,H);cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}}
+    cx.clearRect(0,0,W,H);cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);const fl=act.flt||'none';if(cv.style.filter!==fl)cv.style.filter=fl}}
   if(Math.abs(op-shown)>.002||(op===0&&shown!==0)){shown=op;cv.style.opacity=op.toFixed(3)}}})();
 </script>
 <script>
